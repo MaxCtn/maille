@@ -12,7 +12,7 @@ import type { NomIcone } from "../components/icones";
 import { Rond } from "../components/Rond";
 import { moisFlous, parJour } from "../lib/analyse";
 import { A_CLASSER, fiabilite, moisCourant, moisPrecedents, moyenneCategorie, plusGrossesSorties, projection, rythme, VIEUX } from "../lib/calculs";
-import { couleur, nomCourt, teintes } from "../lib/categories";
+import { CARTE_SANS_DETAIL, couleur, nomCourt, teintes } from "../lib/categories";
 import { compter, dans, dateCourte, dateLongue, decalerMois, euros, eurosRonds, jourMois, majuscule, moisCourt, moisDe, nomMois, titre } from "../lib/format";
 import { useTaille } from "../lib/useTaille";
 import type { MoisStats, OperationVue, Payload } from "../types";
@@ -374,7 +374,7 @@ function Bientot({ p, aller }: { p: Payload; aller: Aller }) {
         <ul className="mt-2.5 flex flex-1 flex-col justify-between">
           {echeances.slice(0, 6).map((e, i) => (
             <Rangee key={i} rond={<Rond nom={e.libelle} categorie={e.categorie} taille={38} />} nom={nomEcheance(e)} sous={e.jours <= 14 ? dans(e.jours) : dateCourte(e.date)} aide={dateLongue(e.date)}>
-              <span title={e.estime ? "Estimé d'après les trois derniers mois" : euros(e.montant)}>
+              <span title={e.estime ? "Estimé d'après les trois derniers mois" : `${e.categorie === CARTE_SANS_DETAIL ? "Achats déjà faits : " : ""}${euros(e.montant)}`}>
                 {e.estime ? "≈ " : ""}
                 {e.montant > 0 ? "+" : ""}
                 {eurosRonds(e.montant)}

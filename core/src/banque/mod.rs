@@ -31,7 +31,7 @@ use releve::Releve;
 use session::{CompteBanque, Reglages, Session};
 
 pub(crate) use releve::debit_carte;
-pub(crate) use session::empreinte;
+pub(crate) use session::{ARRETE_CARTE, empreinte};
 
 /// Adresse de retour utilisée tant que l'application n'en a pas donné d'autre. La page ne charge pas : seule son adresse
 /// compte.

@@ -3,6 +3,7 @@
 pub mod banque;
 pub mod base;
 pub mod calcul;
+pub mod carte;
 pub mod comptes;
 pub mod conseiller;
 pub mod contrat;

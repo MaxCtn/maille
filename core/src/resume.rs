@@ -1,10 +1,12 @@
 //! Assemblage : import, classement, `resume.json`, puis le `Payload` envoyé à l'interface.
 
+use crate::banque::{ARRETE_CARTE, arrete_carte};
 use crate::base::{LigneCompte, charger_comptes, charger_ops, creer_dossier, creer_fichier, importer, ouvrir_base};
 use crate::calcul::{
     A_CLASSER, CARTE_SANS_DETAIL, HORIZON, Op, a_classer, backtest, coverage, debut_categories, mark_card_doubles, month_stats,
     EPARGNE, most_common, next_dates, pair_internal, recurrents, series,
 };
+use crate::carte;
 use crate::comptes::{Reglages, nom_affiche};
 use crate::contrat::{
     CategorieMontant, Compte, Echeance, Historique, Libre, MoisCourant, MoisStats, OperationVue, Paie, Payload, PointBas, Recurrent, Resume,
@@ -25,6 +27,8 @@ pub struct Analyse {
     pub comptes: Vec<LigneCompte>,
     /// Comptes saisis à la main et noms choisis.
     pub reglages: Reglages,
+    /// Dernier jour du mois où un achat part avec le relevé de carte du mois.
+    pub arrete: u32,
     pub ajoutees: usize,
     /// Date du dernier export ; vide s'il n'y en a encore aucun.
     pub export: String,
@@ -49,7 +53,9 @@ pub fn analyser(racine: &Path) -> Result<Analyse> {
     }
     let comptes = charger_comptes(&base)?;
     let reglages = crate::comptes::lire(racine)?;
-    Ok(Analyse { ops, a_venir, regles, comptes, reglages, ajoutees, export, paires })
+    // un réglage illisible n'empêche pas d'ouvrir l'app : la mise à jour le signale
+    let arrete = arrete_carte(racine).unwrap_or(ARRETE_CARTE);
+    Ok(Analyse { ops, a_venir, regles, comptes, reglages, arrete, ajoutees, export, paires })
 }
 
 fn categories_montants(c: &[(String, i64)]) -> Vec<CategorieMontant> {
@@ -60,7 +66,9 @@ fn categories_montants(c: &[(String, i64)]) -> Vec<CategorieMontant> {
 pub fn construire_resume(a: &Analyse, aujourd_hui: NaiveDate, genere_le: String) -> Resume {
     let fin = aujourd_hui + TimeDelta::days(HORIZON);
     let mut echeances: Vec<Echeance> = Vec::new();
-    for s in series(&a.ops, aujourd_hui + TimeDelta::days(1)) {
+    let (releves, prelevements): (Vec<_>, Vec<_>) =
+        series(&a.ops, aujourd_hui + TimeDelta::days(1)).into_iter().partition(|s| s.estime);
+    for s in prelevements {
         for d in next_dates(&s, aujourd_hui, fin) {
             // déjà annoncée par la banque (à venir) : on ne la compte pas deux fois
             let annoncee = a
@@ -73,14 +81,25 @@ pub fn construire_resume(a: &Analyse, aujourd_hui: NaiveDate, genere_le: String)
                     libelle: title(&s.cle),
                     categorie: s.cat.clone(),
                     montant: euros(s.cts),
-                    estime: s.estime,
+                    estime: false,
                     source: "recurrent".into(),
                     jours: 0,
                 });
             }
         }
     }
-    for o in &a.a_venir {
+    for d in carte::debits(&a.ops, &a.a_venir, &releves, aujourd_hui, fin, a.arrete) {
+        echeances.push(Echeance {
+            date: iso(d.date),
+            libelle: title("RELEVE CARTE"),
+            categorie: CARTE_SANS_DETAIL.into(),
+            montant: euros(d.cts),
+            estime: d.estime,
+            source: if d.estime { "recurrent" } else { "a_venir" }.into(),
+            jours: 0,
+        });
+    }
+    for o in a.a_venir.iter().filter(|o| !carte::differe(o)) {
         if aujourd_hui <= o.date && o.date <= fin {
             echeances.push(Echeance {
                 date: iso(o.date),

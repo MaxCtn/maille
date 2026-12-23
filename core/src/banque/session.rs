@@ -19,7 +19,7 @@ use crate::reseau::Http;
 
 /// Carte à débit différé : arrêtée le 20, débitée en fin de mois. Un achat fait après l'arrêté passe au mois suivant.
 /// Chaque banque a son jour, le 20 n'est qu'un départ : la clé facultative `arrete_carte` de reglages.json le remplace.
-const ARRETE_CARTE: u32 = 20;
+pub(crate) const ARRETE_CARTE: u32 = 20;
 
 // ---------- application ----------
 
