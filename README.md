@@ -32,11 +32,11 @@ Pour Mac, Windows et Linux. Gratuit, sans compte à créer, sans serveur, sans p
 
 | Ton ordinateur | Télécharge | Au premier lancement |
 |---|---|---|
-| Mac, macOS 13.3 ou plus récent | [Maille-mac.dmg](https://github.com/MaxCtn/maille/releases/latest/download/Maille-mac.dmg) | Glisse Maille dans Applications, ouvre-la, ferme le message du Mac. Puis Réglages Système, Confidentialité et sécurité, tout en bas : « Ouvrir quand même ». |
+| Mac, macOS 13.3 ou plus récent | [Maille-mac.dmg](https://github.com/MaxCtn/maille/releases/latest/download/Maille-mac.dmg) | Glisse Maille dans Applications, puis ouvre-la. |
 | Windows 10 ou 11 | [Maille-windows.exe](https://github.com/MaxCtn/maille/releases/latest/download/Maille-windows.exe) | « Informations complémentaires », puis « Exécuter quand même ». |
 | Linux | [AppImage](https://github.com/MaxCtn/maille/releases/latest/download/Maille-linux.AppImage) ou [.deb](https://github.com/MaxCtn/maille/releases/latest/download/Maille-linux.deb) | `chmod +x Maille-linux.AppImage` |
 
-Apple et Microsoft ne connaissent pas Maille, d'où cette vérification, une seule fois. Windows et Linux sont tout neufs :
+Microsoft ne connaît pas encore Maille, d'où cette étape sur Windows, une seule fois. Windows et Linux sont tout neufs :
 l'app y a passé ses tests automatiques, pas encore des mois d'usage.
 
 ### Vérifier le fichier
@@ -44,7 +44,15 @@ l'app y a passé ses tests automatiques, pas encore des mois d'usage.
 GitHub fabrique chaque fichier à partir du code de ce dépôt, et le signe. Avec [GitHub CLI](https://cli.github.com) :
 
 ```sh
-gh attestation verify Maille-mac.dmg --repo MaxCtn/maille
+gh attestation verify Maille-windows.exe --repo MaxCtn/maille
+```
+
+Sur Mac, la signature d'Apple s'ajoute ensuite. Retire-la d'une copie pour retrouver le programme de GitHub :
+
+```sh
+cp /Applications/Maille.app/Contents/MacOS/maille maille
+codesign --remove-signature maille
+gh attestation verify maille --repo MaxCtn/maille
 ```
 
 ## Mettre tes comptes

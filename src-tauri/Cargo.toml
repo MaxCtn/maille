@@ -1,6 +1,6 @@
 [package]
 name = "maille"
-version = "0.1.0"
+version = "0.1.1"
 license = "PolyForm-Noncommercial-1.0.0"
 description = "Maille : tes finances, en local sur ton ordinateur"
 authors = ["MaxCtn"]

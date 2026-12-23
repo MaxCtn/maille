@@ -1,5 +1,6 @@
 # Fabrique les fichiers à télécharger. Sur une étiquette « v1.2.3 », prépare aussi la version sur GitHub, en brouillon :
-# elle est essayée à la main avant d'être publiée. Lancé à la main, il fabrique sans rien préparer.
+# elle est essayée à la main avant d'être publiée. Le fichier Mac y reçoit d'abord la signature d'Apple, ajoutée hors d'ici :
+# aucune clé de signature n'est rangée sur GitHub. Lancé à la main, il fabrique sans rien préparer.
 name: Version
 
 on:
@@ -75,6 +76,12 @@ jobs:
           ditto "$RUNNER_TEMP/dmg/Maille.app" "$RUNNER_TEMP/Maille.app"
           MAILLE_RACINE="$RUNNER_TEMP/racine" "$RUNNER_TEMP/Maille.app/Contents/MacOS/maille" & app=$!
           sleep 15; screencapture -x essais/mac.png; kill $app
+      # attesté lui aussi : une fois la signature d'Apple retirée, on retrouve ce programme-là (README, « Vérifier le fichier »)
+      - name: Le programme Mac sans signature
+        if: runner.os == 'macOS'
+        run: |
+          cp "$RUNNER_TEMP/Maille.app/Contents/MacOS/maille" fichiers/programme-mac
+          codesign --remove-signature fichiers/programme-mac
       - name: L'app s'ouvre (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -145,4 +152,6 @@ jobs:
           subject-path: fichiers/*
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" fichiers/* --draft --verify-tag --title "Maille ${GITHUB_REF_NAME#v}" --notes-file NOUVEAUTES.md
+        run: |
+          rm fichiers/programme-mac
+          gh release create "$GITHUB_REF_NAME" fichiers/* --draft --verify-tag --title "Maille ${GITHUB_REF_NAME#v}" --notes-file NOUVEAUTES.md

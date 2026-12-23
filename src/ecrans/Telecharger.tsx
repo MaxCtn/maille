@@ -1,5 +1,5 @@
 // Télécharger Maille depuis la démo web : le bon fichier pour cet ordinateur, et ce que le système va dire au premier
-// lancement. C'est là que les gens calent : l'app n'est pas signée par Apple ni par Microsoft.
+// lancement. C'est là que les gens calent : Windows ne connaît pas encore l'app.
 import { type ReactNode, useState } from "react";
 import { Copier } from "../components/Copier";
 import { Feuille } from "../components/Feuille";
@@ -17,8 +17,7 @@ const SYSTEMES: Record<Systeme, { nom: string; fichier: string; pour: string; pa
     pour: "macOS 13.3 ou plus récent",
     pas: [
       ["Glisse Maille dans Applications", null],
-      ["Ouvre Maille, et ferme le message d'alerte", null],
-      ["Réglages Système, Confidentialité et sécurité", "Tout en bas : « Ouvrir quand même »"],
+      ["Ouvre Maille, et confirme", null],
     ],
   },
   windows: {
@@ -98,7 +97,7 @@ export function Telecharger({ fermer }: { fermer: () => void }) {
         ))}
       </ol>
       <p className="mt-7 text-[14.5px] leading-relaxed text-muted">
-        {choix === "linux" ? "" : `${choix === "mac" ? "Apple" : "Microsoft"} ne connaît pas encore Maille : c'est à faire une seule fois. `}
+        {choix === "windows" && "Microsoft ne connaît pas encore Maille : c'est à faire une seule fois. "}
         <a href={`${DEPOT}#vérifier-le-fichier`} target="_blank" rel="noopener noreferrer" className="lien text-ink">
           Vérifier le fichier
         </a>

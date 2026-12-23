@@ -1248,7 +1248,7 @@ fn presence_de_la_personne() {
     // lancée par la personne : le nom de l'app, et jamais d'adresse IP
     m.service.appels.lock().unwrap().clear();
     maj(&m);
-    assert!(m.service.appels().iter().all(|a| psu(a) == ["Psu-User-Agent: Maille/0.1.0"]));
+    assert!(m.service.appels().iter().all(|a| psu(a) == [concat!("Psu-User-Agent: Maille/", env!("CARGO_PKG_VERSION"))]));
 
     // une banque qui exige aussi l'adresse IP : la demande repart sans rien dire, et les suivantes aussi
     m.service.exige_ip = true;
@@ -1519,7 +1519,7 @@ fn demande_et_reponse() {
     assert_eq!((r.statut, r.corps.as_str()), (200, "{\"é\":1}"));
     let recu = recu.join().unwrap().to_lowercase();
     assert!(recu.starts_with("post /chemin http/1.1\r\n") && recu.ends_with("{\"code\":1}"));
-    assert!(recu.contains("authorization: bearer abc\r\n") && recu.contains("user-agent: maille/0.1.0\r\n"));
+    assert!(recu.contains("authorization: bearer abc\r\n") && recu.contains(concat!("user-agent: maille/", env!("CARGO_PKG_VERSION"), "\r\n")));
 }
 
 #[test]
