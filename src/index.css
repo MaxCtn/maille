@@ -1,0 +1,568 @@
+@import "tailwindcss";
+@import "@fontsource-variable/gabarito";
+
+/* Maille : blanc le jour, noir la nuit. Des cartes arrondies, un grand chiffre par carte, de vraies barres et un vrai
+   anneau. La framboise montre ce qui mérite un regard ; les catégories ont chacune leur couleur, jamais de vert.
+   Clair et sombre suivent l'ordinateur, sauf choix contraire dans les Réglages (data-theme sur <html>). */
+/* « inline » : une carte peut redéfinir ces couleurs pour tout ce qu'elle contient. */
+@theme inline {
+  --color-page: var(--page);
+  --color-carte: var(--carte);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-creux: var(--creux);
+  --color-piste: var(--piste);
+  --color-framboise: var(--framboise);
+}
+@theme {
+  --container-8xl: 88rem;
+
+  --font-sans: "Gabarito Variable", ui-rounded, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f4f4f6, #000000);
+    --carte: light-dark(#ffffff, #161618);
+    --ink: light-dark(#0d0d0f, #fafafa);
+    --muted: light-dark(#66666c, #a0a0a7);
+    --line: light-dark(#e8e8ec, #2a2a2e);
+    --creux: light-dark(#f3f3f6, #232327);
+    --bord: light-dark(#8a8a90, #707078);
+    --framboise: light-dark(#d6185c, #ff4d8d);
+    --voile: light-dark(rgb(13 13 15 / 0.36), rgb(0 0 0 / 0.66));
+
+    /* Barres au repos, et fond des jauges. */
+    --barre: light-dark(#d4d4da, #45454c);
+    --piste: light-dark(#ececf0, #2b2b30);
+
+    /* Une couleur par catégorie, et l'encre de l'icône posée dessus. Écarts mesurés deux à deux, sans vert. */
+    --c-bleu: light-dark(#2f7cf6, #4a90ff);
+    --c-orange: light-dark(#f4660f, #f26c22);
+    --c-violet: light-dark(#8b3fe8, #a566f5);
+    --c-jaune: light-dark(#f5b80a, #eab420);
+    --c-rose: light-dark(#f28bb8, #f39abf);
+    --c-ciel: light-dark(#5cc4f7, #6ccbf7);
+    --c-brun: light-dark(#96532f, #b06a43);
+    --c-marine: light-dark(#26409c, #4f63d2);
+    --c-gris: light-dark(#868a93, #8b8e97);
+    --c-encre: var(--ink);
+    --i-bleu: #fff;
+    --i-orange: #fff;
+    --i-violet: #fff;
+    --i-jaune: #111113;
+    --i-rose: #111113;
+    --i-ciel: #111113;
+    --i-brun: #fff;
+    --i-marine: #fff;
+    --i-gris: #fff;
+    --i-encre: var(--carte);
+  }
+  :root[data-theme="clair"] {
+    color-scheme: light;
+  }
+  :root[data-theme="sombre"] {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    line-height: 1.4;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Les textes se sélectionnent et se copient ; pas ce qui se clique, se glisse ou se survole. */
+  aside,
+  header,
+  nav,
+  button,
+  svg,
+  [data-tauri-drag-region] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--framboise) 28%, transparent);
+  }
+}
+
+@layer components {
+  .lateral {
+    background: light-dark(#ffffff, #000000);
+  }
+  .ecran {
+    padding: 0 16px 28px;
+  }
+  @container (width >= 42rem) {
+    .ecran {
+      padding-inline: 28px;
+    }
+  }
+
+  /* Le seul contenant de l'app. */
+  .carte {
+    position: relative;
+    min-width: 0;
+    padding: 22px 24px;
+    border-radius: 24px;
+    background: var(--carte);
+  }
+  @media (width < 480px) {
+    .carte {
+      padding: 20px 18px;
+      border-radius: 22px;
+    }
+  }
+  /* La carte qui porte le chiffre de l'écran : noire le jour, blanche la nuit. */
+  .carte.encre {
+    background: var(--ink);
+    color: var(--page);
+    --muted: light-dark(#a8a8b0, #5f5f66);
+    --framboise: light-dark(#ff4d8d, #d6185c);
+    --creux: light-dark(#2a2a2e, #e9e9ed);
+    --piste: light-dark(#34343a, #dcdce2);
+    --barre: light-dark(#4a4a52, #c4c4cc);
+  }
+  .carte.encre :focus-visible {
+    outline-color: var(--page);
+  }
+  button.carte {
+    text-align: left;
+    transition: background-color 140ms ease;
+  }
+  button.carte:not(.encre):hover:enabled {
+    background: color-mix(in srgb, var(--carte), var(--ink) 4%);
+  }
+
+  .rond {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .bouton,
+  .bouton-envers,
+  .bouton-creux {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 140ms ease,
+      opacity 140ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .bouton {
+    background: var(--ink);
+    color: var(--page);
+  }
+  .bouton:hover:enabled,
+  a.bouton:hover {
+    background: color-mix(in srgb, var(--ink) 84%, var(--page));
+  }
+  .bouton-creux {
+    background: var(--creux);
+  }
+  /* Sur la carte à l'encre. */
+  .bouton-envers {
+    background: var(--page);
+    color: var(--ink);
+  }
+  .bouton-envers:hover:enabled,
+  a.bouton-envers:hover {
+    background: color-mix(in srgb, var(--page) 88%, var(--ink));
+  }
+  .bouton-creux:hover:enabled {
+    background: color-mix(in srgb, var(--creux), var(--ink) 8%);
+  }
+  .bg-creux .bouton-creux {
+    background: var(--carte);
+  }
+  /* Hors d'une carte, le gris du bouton se confondrait avec celui de la page. */
+  .bouton-creux.pose {
+    background: var(--carte);
+  }
+  .bouton:active:enabled,
+  .bouton-envers:active:enabled,
+  .bouton-creux:active:enabled {
+    transform: scale(0.97);
+  }
+  .bouton:disabled,
+  .bouton-envers:disabled,
+  .bouton-creux:disabled {
+    opacity: 0.42;
+  }
+  /* Effacer, retirer : le bouton qu'on ne presse pas par erreur. */
+  .bouton.danger {
+    background: var(--framboise);
+    color: var(--page);
+  }
+  .petit {
+    min-height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .lien {
+    /* 24 px de haut au moins à toucher, sans écarter les lignes */
+    padding-block: 3px;
+    margin-block: -3px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 140ms ease;
+  }
+  .lien:hover:enabled {
+    text-decoration-color: currentColor;
+  }
+  .lien:disabled {
+    opacity: 0.45;
+  }
+
+  .champ {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1.5px solid var(--bord);
+    border-radius: 12px;
+    background-color: var(--carte);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 140ms ease;
+  }
+  .champ::placeholder {
+    color: var(--muted);
+  }
+  .champ:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .champ[aria-invalid="true"] {
+    border-color: var(--framboise);
+  }
+  /* un téléphone grossit toute la page quand un champ est écrit plus petit */
+  @media (pointer: coarse) {
+    .champ {
+      font-size: 16px;
+    }
+  }
+  select.champ {
+    appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238a8a90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  /* La question à l'assistant : la carte entière est le champ. */
+  .saisie {
+    box-shadow: inset 0 0 0 1.5px var(--bord);
+    transition: box-shadow 140ms ease;
+  }
+  .saisie:focus-within {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  /* Choix exclusif : le mot choisi passe à l'encre, comme l'écran ouvert dans la barre latérale. */
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--carte);
+  }
+  .carte .seg,
+  dialog .seg {
+    background: var(--creux);
+  }
+  .seg-btn {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 14.5px;
+    font-weight: 550;
+    white-space: nowrap;
+    color: var(--muted);
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+  @media (width < 380px) {
+    .seg-btn {
+      padding: 0 9px;
+      font-size: 13.5px;
+    }
+  }
+  .seg-btn[aria-pressed="false"]:hover {
+    color: var(--ink);
+  }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  /* Le même choix, en grand, avec une icône. */
+  .choix {
+    border-radius: 16px;
+    background: var(--creux);
+    color: var(--muted);
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+  .choix:hover {
+    color: var(--ink);
+  }
+  .choix[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: left;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  .nav-item:hover {
+    color: var(--ink);
+    background: var(--creux);
+  }
+  .nav-item[aria-current="page"] {
+    background: var(--ink);
+    color: var(--page);
+    font-weight: 600;
+  }
+
+  .bulle {
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--page);
+    box-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.4);
+  }
+  .encre .bulle {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  /* Rangée cliquable, sans cadre : le survol creuse le fond. */
+  .rangee {
+    border-radius: 12px;
+    transition: background-color 120ms ease;
+  }
+  button.rangee:hover:enabled,
+  .rangee.vive:hover {
+    background: var(--creux);
+  }
+
+  /* Une barre pousse depuis sa base, une part d'anneau apparaît. */
+  .pousse {
+    transform-origin: bottom;
+    animation: pousse 420ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 1ms);
+  }
+  .pousse-large {
+    transform-origin: left;
+    animation: pousse-large 520ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 1ms);
+  }
+
+  /* Attente : le logo se dessine, moitié après moitié. */
+  .attente path {
+    animation: rang 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 150ms);
+  }
+
+  /* Zone de dépôt : elle se creuse quand un fichier passe dessus. */
+  .depot {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 30px 24px;
+    border: 2px dashed var(--barre);
+    border-radius: 18px;
+    text-align: center;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+  .depot.bas {
+    flex-direction: row;
+    gap: 14px;
+    padding: 14px 16px;
+    text-align: start;
+  }
+  .depot:hover:enabled,
+  .depot.dessus {
+    border-color: var(--ink);
+    background: var(--creux);
+  }
+
+  /* Ouverture « Created by Nuvix » : toujours noire, c'est la signature du studio. */
+  .nuvix {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #000;
+  }
+  .nuvix canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .nuvix span {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--y);
+    color: #d8d5cd;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    transition: opacity 120ms ease-out;
+  }
+  .nuvix.eteint span {
+    opacity: 0;
+  }
+
+  dialog.feuille {
+    margin: auto;
+    width: min(620px, calc(100vw - 32px));
+    max-height: calc(100dvh - 48px);
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: var(--carte);
+    color: var(--ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog.feuille::backdrop {
+    background: var(--voile);
+  }
+  dialog.feuille[open] {
+    animation: feuille 220ms var(--ease-out);
+  }
+}
+
+@layer utilities {
+  .defile {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@keyframes pousse {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pousse-large {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rang {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  40%,
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes feuille {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Du blanc au noir d'un coup, sans que chaque bouton change à son rythme. */
+.sans-transition * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pousse,
+  .pousse-large,
+  dialog.feuille[open] {
+    animation: none;
+  }
+  .attente use {
+    animation-duration: 4s;
+  }
+}

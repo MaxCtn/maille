@@ -1,0 +1,45 @@
+name: Ma banque ne passe pas
+description: Un relevé que Maille lit mal, ou une banque qui refuse de se relier.
+title: "Banque : "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Ne joins pas ton relevé, et ne colle ni opération, ni montant, ni IBAN, ni clé.** Ce ticket est public.
+  - type: input
+    id: banque
+    attributes:
+      label: Ta banque
+      placeholder: Crédit du Canal
+    validations:
+      required: true
+  - type: dropdown
+    id: quoi
+    attributes:
+      label: Ce que tu faisais
+      options:
+        - J'importais un fichier
+        - Je reliais ma banque
+        - Je mettais à jour
+    validations:
+      required: true
+  - type: input
+    id: entete
+    attributes:
+      label: La ligne des titres de colonnes
+      description: Pour un CSV seulement. C'est la ligne avec « Date », « Libellé », « Montant »… et rien d'autre.
+      placeholder: Date;Libellé;Débit;Crédit
+  - type: textarea
+    id: message
+    attributes:
+      label: Ce qui s'est passé
+      description: Le message affiché par Maille, recopié sans donnée personnelle.
+    validations:
+      required: true
+  - type: checkboxes
+    id: rien
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: Il n'y a ici ni opération, ni montant, ni numéro de compte, ni clé.
+          required: true

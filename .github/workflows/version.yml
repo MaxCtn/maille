@@ -1,0 +1,148 @@
+# Fabrique les fichiers à télécharger. Sur une étiquette « v1.2.3 », prépare aussi la version sur GitHub, en brouillon :
+# elle est essayée à la main avant d'être publiée. Lancé à la main, il fabrique sans rien préparer.
+name: Version
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  fabriquer:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, cible: universal-apple-darwin, paquets: dmg }
+          - { os: windows-2025, cible: x86_64-pc-windows-msvc, paquets: nsis }
+          - { os: ubuntu-24.04, cible: x86_64-unknown-linux-gnu, paquets: "deb,appimage" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CIBLE: ${{ matrix.cible }}
+      PAQUETS: ${{ matrix.paquets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: L'étiquette et la version de l'app concordent
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Bibliothèques du système
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev patchelf xdg-utils file
+      - run: rustup toolchain install 1.100.0 --profile minimal && rustup default 1.100.0
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      # pas de cache ici : ce qui est publié ne dépend que du code
+      - run: npm ci
+      - name: Licences de ce que l'app embarque
+        run: python3 scripts/licences.py || python scripts/licences.py
+      - run: npm run tauri build -- --ci --target "$CIBLE" --bundles "$PAQUETS" -- --locked
+      - name: Des noms qui ne changent pas d'une version à l'autre
+        run: |
+          mkdir fichiers
+          cd "target/$CIBLE/release/bundle"
+          for f in dmg/*.dmg nsis/*.exe deb/*.deb appimage/*.AppImage; do
+            case "$f" in
+              *'*'*) continue ;;
+              *.dmg) nom=Maille-mac.dmg ;;
+              *.exe) nom=Maille-windows.exe ;;
+              *.deb) nom=Maille-linux.deb ;;
+              *.AppImage) nom=Maille-linux.AppImage ;;
+            esac
+            cp "$f" "$GITHUB_WORKSPACE/fichiers/$nom"
+          done
+          ls -l "$GITHUB_WORKSPACE/fichiers"
+          mkdir "$GITHUB_WORKSPACE/essais"
+      # Une version qui ne s'ouvre pas ne sort pas : installée comme chez quelqu'un, sur des comptes inventés, avec capture.
+      - name: L'app s'ouvre (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          python3 fixtures/generer_donnees.py "$RUNNER_TEMP/racine"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" fichiers/Maille-mac.dmg
+          ditto "$RUNNER_TEMP/dmg/Maille.app" "$RUNNER_TEMP/Maille.app"
+          MAILLE_RACINE="$RUNNER_TEMP/racine" "$RUNNER_TEMP/Maille.app/Contents/MacOS/maille" & app=$!
+          sleep 15; screencapture -x essais/mac.png; kill $app
+      - name: L'app s'ouvre (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          python3 fixtures/generer_donnees.py "$RUNNER_TEMP/racine"
+          sudo apt-get install -y xvfb imagemagick dbus-x11 ./fichiers/Maille-linux.deb
+          chmod +x fichiers/Maille-linux.AppImage
+          # sa propre session : sans bureau, GTK attend 25 s un service que la machine n'a pas. Un écran vide pèse 300 octets.
+          ouvrir() {
+            dbus-run-session -- xvfb-run -a -s "-screen 0 1280x840x24" bash -c '"$1" & app=$!; sleep 15; import -window root "essais/$2.png"; kill $app' - "$@"
+            test "$(stat -c %s "essais/$2.png")" -gt 20000
+          }
+          ouvrir maille linux-accueil
+          MAILLE_RACINE="$RUNNER_TEMP/racine" ouvrir "$PWD/fichiers/Maille-linux.AppImage" linux-mois
+      - name: L'app s'ouvre (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python fixtures/generer_donnees.py "$env:RUNNER_TEMP/racine"
+          Start-Process "$PWD/fichiers/Maille-windows.exe" /S -Wait
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          foreach ($essai in 'windows-accueil', 'windows-mois') {
+            if ($essai -eq 'windows-mois') { $env:MAILLE_RACINE = "$env:RUNNER_TEMP/racine" }
+            $app = Start-Process "$env:LOCALAPPDATA/Maille/maille.exe" -PassThru
+            Start-Sleep 20
+            if ($app.HasExited) { throw "Maille s'est fermée toute seule ($($app.ExitCode))" }
+            $ecran = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $image = New-Object System.Drawing.Bitmap $ecran.Width, $ecran.Height
+            [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($ecran.Location, [System.Drawing.Point]::Empty, $ecran.Size)
+            $image.Save("$PWD/essais/$essai.png")
+            Stop-Process $app
+            Start-Sleep 2
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: essais-${{ runner.os }}
+          path: essais
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fichiers-${{ runner.os }}
+          path: fichiers
+          if-no-files-found: error
+          retention-days: 7
+
+  preparer:
+    if: github.ref_type == 'tag'
+    needs: fabriquer
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: fichiers
+          pattern: fichiers-*
+          merge-multiple: true
+      - run: cd fichiers && sha256sum Maille-* | tee SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: fichiers/*
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" fichiers/* --draft --verify-tag --title "Maille ${GITHUB_REF_NAME#v}" --notes-file NOUVEAUTES.md

@@ -1,0 +1,5 @@
+Type,Produit,Date de début,Date de fin,Description,Montant,Frais,Devise,État,Solde
+Rechargement,Actuel,2026-11-10 08:00:00,2026-11-10 08:00:05,Paiement de Camille Exemple,100.00,0.00,EUR,TERMINÉ,100.00
+Paiement par carte,Actuel,2026-11-11 12:30:00,2026-11-12 09:10:00,Café du Coin,-4.20,0.00,EUR,TERMINÉ,95.80
+Retrait,Actuel,2026-11-12 18:00:00,2026-11-12 18:00:10,Retrait d'espèces,-20.00,0.50,EUR,TERMINÉ,75.30
+Paiement par carte,Actuel,2026-11-13 10:00:00,,Station du Canal,-50.00,0.00,EUR,EN ATTENTE,

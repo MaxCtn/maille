@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Page de retour après l'accord d'une banque : elle rouvre l'app avec le code reçu. Elle n'envoie rien, ne garde rien
+         et ne charge rien d'ailleurs ; la règle ci-dessous l'en empêche. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Retour vers Maille</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="retour.css" />
+  </head>
+  <body>
+    <main>
+      <img class="symbole clair" src="../symbole.svg" alt="" width="44" height="38" />
+      <img class="symbole sombre" src="../symbole-blanc.svg" alt="" width="44" height="38" />
+      <h1 id="titre">Retour vers Maille</h1>
+      <p id="texte">Cette page sert à revenir dans l'app après avoir donné ton accord à ta banque.</p>
+      <a id="ouvrir" class="bouton" hidden>Revenir dans Maille</a>
+      <p id="secours" hidden>
+        Rien ne s'ouvre ?
+        <button id="copier" type="button">Copier l'adresse</button>
+        et colle-la dans Maille.
+      </p>
+      <p id="fait" role="status"></p>
+      <noscript><p>Copie l'adresse de cette page et colle-la dans Maille.</p></noscript>
+    </main>
+    <script src="retour.js"></script>
+  </body>
+</html>

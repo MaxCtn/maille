@@ -1,0 +1,6 @@
+﻿"Date","Time","TimeZone","Name","Type","Status","Currency","Gross","Fee","Net","From Email Address","To Email Address","Transaction ID"
+"13/11/2026","10:00:00","Europe/Paris","Librairie des Quais","Express Checkout Payment","Completed","EUR","-23,50","0,00","-23,50","camille@example.com","quais@example.com","T1"
+"12/11/2026","09:00:00","Europe/Paris","","General Deposit","Completed","EUR","50,00","0,00","50,00","","camille@example.com","T2"
+"11/11/2026","08:00:00","Europe/Paris","Vente Exemple","Website Payment","Completed","EUR","20,00","-0,94","19,06","vente@example.com","camille@example.com","T3"
+"10/11/2026","08:00:00","Europe/Paris","Harbour Books","Express Checkout Payment","Completed","GBP","-10,00","0,00","-10,00","camille@example.com","books@example.com","T4"
+"09/11/2026","08:00:00","Europe/Paris","Station du Canal","Authorization","Pending","EUR","-50,00","0,00","-50,00","camille@example.com","canal@example.com","T5"

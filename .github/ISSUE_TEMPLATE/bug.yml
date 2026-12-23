@@ -1,0 +1,27 @@
+name: Un problème dans l'app
+description: Un chiffre faux, un écran cassé, un bouton qui ne répond pas.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Pas de donnée bancaire dans ce ticket : il est public.** Pour montrer un écran, passe d'abord en « Voir un exemple ».
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce que tu as fait, et ce qui s'est passé
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce que tu attendais
+    validations:
+      required: true
+  - type: input
+    id: ou
+    attributes:
+      label: Ton ordinateur et la version de Maille
+      description: La version est écrite dans Réglages.
+      placeholder: macOS 26.2, Maille 0.1.0
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+Compte : 00012345678
+Titulaire : EXEMPLE CAMILLE
+Du 01/11/2020 au 15/11/2020
+Nombre d'opérations : 2
+Solde au 15/11/2020;1234,56;EUR
+
+Date;Nature de l'opération;Débit;Crédit;Devise;Date de valeur;Libellé interbancaire
+13/11/2020;CARTE X1234 12/11 CAFÉ DU COIN;-4,20;;EUR;13/11/2020;PAIEMENT PAR CARTE
+12/11/2020;VIR RECU ACME INDUSTRIES;;2195,16;EUR;12/11/2020;VIREMENT RECU

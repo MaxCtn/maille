@@ -1,0 +1,4 @@
+"Booking Date","Value Date","Partner Name","Partner Iban","Type","Payment Reference","Account Name","Amount (EUR)","Original Amount","Original Currency","Exchange Rate"
+"2026-11-12","2026-11-12","ACME INDUSTRIES","FR7600000000000000000000001","Credit Transfer","Salaire novembre","Compte principal","2195.16","","",""
+"2026-11-13","2026-11-13","Café du Coin","","Presentment","-","Compte principal","-4.2","-4.2","EUR","1.0"
+"2026-11-14","2026-11-14","Harbour Books","","Presentment","","Compte principal","-11.55","-10.0","GBP","1.155"

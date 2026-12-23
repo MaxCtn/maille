@@ -1,0 +1,4 @@
+﻿"Date Opération";"Date Valeur";Libellé;"Libellé Suggéré";Catégorie;"Catégorie Parente";Solde;Commentaire;"Numéro Compte";"Libellé Compte";Solde;Pointage
+2026-11-14;2026-11-14;"CARTE 13/11/26 BOULANGERIE DU PORT CB*1234";"Boulangerie Du Port";Alimentation;"Vie quotidienne";-4,20;;00012345678;BoursoBank;1250.30;Non
+2026-11-12;2026-11-12;"VIR SEPA ACME INDUSTRIES";"Acme Industries";"Virements reçus";"Mouvements internes";"2 195,16";;00012345678;BoursoBank;1254.50;Non
+2026-11-10;2026-11-10;"PRLV SEPA EAU DU CANAL";"Eau Du Canal";Logement;Logement;-31,08;"pour moi";00012345678;BoursoBank;-940.66;Non

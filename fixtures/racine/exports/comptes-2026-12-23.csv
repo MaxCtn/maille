@@ -1,0 +1,4 @@
+﻿compte_id;compte;type_compte;solde;devise;banque;solde_au
+00012345601;Compte courant;CHECKING;1284,37;EUR;Banque des Lilas;2026-12-23
+00012345650;Livret A;SAVINGS;4650,00;EUR;Banque des Lilas;2026-12-23
+00012345651;LDDS;SAVINGS;1380,00;EUR;Banque des Lilas;2026-12-23

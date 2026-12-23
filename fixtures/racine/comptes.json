@@ -1,0 +1,13 @@
+{
+ "manuels": [
+  {
+   "id": "M-1",
+   "nom": "PEA",
+   "banque": "Courtier Exemple",
+   "type_compte": "MARKET",
+   "solde": 3240.0,
+   "solde_au": "2026-12-02"
+  }
+ ],
+ "noms": {}
+}

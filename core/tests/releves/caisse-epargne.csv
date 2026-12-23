@@ -1,0 +1,4 @@
+Date de comptabilisation;Libelle simplifie;Libelle operation;Reference;Informations complementaires;Type operation;Categorie;Sous categorie;Debit;Credit;Date operation;Date de valeur;Pointage operation
+13/11/2026;CAFE DU COIN;CB CAFE DU COIN FACT 121126;ABC123;;Carte bancaire;Loisirs;Café;-4,20;;12/11/2026;13/11/2026;0
+12/11/2026;ACME INDUSTRIES;VIR SEPA ACME INDUSTRIES;DEF456;SALAIRE NOVEMBRE;Virement reçu;Revenus;Salaire;;+2195,16;12/11/2026;12/11/2026;0
+10/11/2026;EAU DU CANAL;PRLV EAU DU CANAL;GHI789;;Prélèvement;Logement;Eau;-31,08;;10/11/2026;10/11/2026;0

@@ -1,0 +1,6 @@
+Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+TOPUP,Current,2026-11-10 08:00:00,2026-11-10 08:00:05,Payment from Camille Exemple,100.00,0.00,EUR,COMPLETED,100.00
+CARD_PAYMENT,Current,2026-11-11 12:30:00,2026-11-12 09:10:00,Café du Coin,-4.20,0.00,EUR,COMPLETED,95.80
+ATM,Current,2026-11-12 18:00:00,2026-11-12 18:00:10,Cash withdrawal,-20.00,0.50,EUR,COMPLETED,75.30
+CARD_PAYMENT,Current,2026-11-13 10:00:00,,Station du Canal,-50.00,0.00,EUR,PENDING,
+CARD_PAYMENT,Current,2026-11-13 11:00:00,,Librairie des Quais,-10.00,0.00,EUR,REVERTED,

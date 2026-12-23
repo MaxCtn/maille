@@ -1,0 +1,4 @@
+"Date","Bénéficiaire","Numéro de compte","Type de transaction","Référence de paiement","Catégorie","Montant (EUR)","Montant (Devise étrangère)","Sélectionnez la devise étrangère","Taux de conversion"
+"2021-11-12","ACME INDUSTRIES","FR7600000000000000000000001","Revenu","Salaire novembre","Salaire","2195.16","","",""
+"2021-11-13","Café du Coin","","Paiement par carte","","Bars et restaurants","-4.2","-4.2","EUR","1.0"
+"2021-11-14","EAU DU CANAL","FR7600000000000000000000002","Prélèvement","Facture 12","Logement","-31.08","","",""

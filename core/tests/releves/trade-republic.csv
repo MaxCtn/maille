@@ -1,0 +1,5 @@
+"datetime","date","account_type","category","type","asset_class","name","symbol","shares","price","amount","fee","tax","currency","original_amount","original_currency","fx_rate","description","transaction_id","counterparty_name","counterparty_iban","payment_reference","mcc_code"
+"2026-11-10T08:00:00.000Z","2026-11-10","DEFAULT","CASH","CUSTOMER_INPAYMENT","","","","","","500.00","","","EUR","","","","Virement reçu","t-0001","Camille Exemple","FR7600000000000000000000001","Épargne",""
+"2026-11-12T09:30:00.000Z","2026-11-12","DEFAULT","TRADING","BUY","FUND","Fonds Monde Exemple","XX0000000001","2","50.00","-100.00","-1.00","","EUR","","","","Achat","t-0002","","","",""
+"2026-11-14T07:00:00.000Z","2026-11-14","DEFAULT","CASH","INTEREST_PAYMENT","","","","","","1.50","","-0.45","EUR","","","","Intérêts","t-0003","","","",""
+"2026-11-15T07:00:00.000Z","2026-11-15","DEFAULT","DELIVERY","TRANSFER_IN","STOCK","Action Exemple","XX0000000002","3","","","","","EUR","","","","Titres reçus","t-0004","","","",""

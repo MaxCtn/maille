@@ -1,0 +1,20 @@
+nom;montant;rythme;jour;mois;categorie;debut;fin;note
+# Données inventées. Deux pièges voulus : un abonnement résilié encore prélevé, un autre dont le prix a monté.
+Loyer;690;mois;5;;Logement et énergie;;;
+Navigo;86,40;mois;6;;Transports;;;
+Électricité;62;mois;12;;Logement et énergie;;;
+Cours de yoga;29;mois;18;;Sport;;;
+Forfait mobile;15,99;mois;15;;Télécom et internet;;;
+Netflix;13,49;mois;3;;Abonnements;;;
+Deezer;10,99;mois;11;;Abonnements;;;
+Headspace;6,49;mois;20;;Abonnements;;;À résilier
+Stockage photos;1,99;mois;8;;Abonnements;;;
+Dropbox;9,99;mois;24;;Abonnements;;;
+Duolingo;12,99;mois;27;;Études;;2027-01-01;Fin de l'essai
+Assurance vélo;64,80;an;14;4;Assurances;;;
+NordVPN;59,88;an;2;9;Abonnements;;;
+Carte jeune;49;an;;;Transports;;;
+Audible;0;mois;;;Abonnements;2026-12-13;;Gratuit 3 mois, puis 9,99 € par mois
+Club Altitude;24,90;mois;2;;Sport;;2026-11-21;
+Crunchyroll;6,99;mois;;;Abonnements;;2026-11-28;Série finie
+Abonnement presse;7,99;mois;;;Abonnements;2027-01-12;;Offre de bienvenue
