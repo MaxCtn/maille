@@ -345,6 +345,72 @@ fn abonnements_seulement_des_valeurs_attendues() {
     assert_eq!(v["abonnements"], attendu);
 }
 
+/// Un export aussi se fait à la main : le type d'un compte, la date de son solde et celle du nom de fichier ne sortent que
+/// s'ils disent ce qu'ils annoncent.
+#[test]
+fn comptes_seulement_des_valeurs_attendues() {
+    let tmp = tempfile::tempdir().unwrap();
+    racine(tmp.path());
+    let exports = tmp.path().join("exports");
+    fs::rename(exports.join("operations-2026-11-10.csv"), exports.join("operations-pour Julie.csv")).unwrap();
+    fs::write(
+        exports.join("comptes-2026-11-10.csv"),
+        "compte_id;compte;type_compte;solde;devise;solde_au\nFR76ZZ01;C/C;CHECKING;500,00;EUR;2026-11-09\n\
+         FR76ZZ02;LIVRET;Livret de Julie;3000,00;EUR;chez Julie\n",
+    )
+    .unwrap();
+    let v = donnees::budget(tmp.path(), jour("2026-11-10")).unwrap();
+    assert!(!v.to_string().contains("Julie"), "{v}");
+    let attendu = json!([
+        {"type": "Compte courant", "solde": 500.0, "solde_au": "2026-11-09"},
+        {"type": "Autre compte", "solde": 3000.0, "solde_au": null},
+    ]);
+    assert_eq!((&v["comptes"], &v["dernier_export"]), (&attendu, &Value::Null));
+}
+
+/// Un réseau de bus ou de métro dit la ville de la personne : Claude lit « Transports en commun ». Un artisan qui encaisse à
+/// son nom n'est jamais nommé, même s'il s'appelle comme une enseigne ; un proche non plus (« Paul guitare »).
+#[test]
+fn ni_la_ville_ni_l_artisan_ni_un_proche() {
+    let tmp = tempfile::tempdir().unwrap();
+    racine(tmp.path());
+    let operations = tmp.path().join("exports/operations-2026-11-10.csv");
+    let mut csv = fs::read_to_string(&operations).unwrap();
+    for m in ["09", "10"] {
+        csv += &ligne(&format!("2026-{m}-05"), "-62,00", "PRLV SEPA TCL SYTRAL LYON", "ORDER");
+        csv += &ligne(&format!("2026-{m}-06"), "-1,60", &format!("CARTE 06/{m} STAR RENNES"), "CARD");
+        csv += &ligne(&format!("2026-{m}-07"), "-86,40", "PRLV SEPA COMUTITRES NAVIGO", "ORDER");
+        csv += &ligne(&format!("2026-{m}-08"), "-30,00", &format!("CARTE 08/{m} SNCF VOYAGEURS LYON"), "CARD");
+        csv += &ligne(&format!("2026-{m}-09"), "-12,00", &format!("CARTE 09/{m} SUMUP *PAUL DURAND"), "CARD");
+    }
+    fs::write(&operations, csv).unwrap();
+    fs::write(tmp.path().join("regles.csv"), "motif;categorie;sens;moyen\nPAUL DURAND;Loisirs\n").unwrap();
+    fs::write(
+        tmp.path().join("abonnements.csv"),
+        "nom;montant;rythme;jour;mois;categorie;debut;fin;note\nNavigo;86,40;mois;7;;Transports;;;\nTCL;62;mois;5;;Transports;;;\n\
+         Paul guitare;30;mois;;;Loisirs;;;\nSport Jules;20;mois;;;Sport;;;\n",
+    )
+    .unwrap();
+    let detail = |nom: &str| donnees::categorie(tmp.path(), jour("2026-11-10"), nom).unwrap();
+    let budget = donnees::budget(tmp.path(), jour("2026-11-10")).unwrap();
+    let (transports, loisirs) = (detail("Transports"), detail("Loisirs"));
+    for v in [&budget, &transports, &loisirs] {
+        let texte = v.to_string().to_uppercase();
+        for mot in ["TCL", "SYTRAL", "LYON", "STAR", "RENNES", "COMUTITRES", "NAVIGO", "PAUL", "DURAND", "JULES"] {
+            assert!(!texte.contains(mot), "{mot} dans {v}");
+        }
+    }
+    let vus: Vec<(&str, u64)> = transports["commercants"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| (c["nom"].as_str().unwrap(), c["paiements"].as_u64().unwrap()))
+        .collect();
+    assert_eq!(vus, [("TRANSPORTS EN COMMUN", 6), ("SNCF", 2)]);
+    assert_eq!(loisirs["paiements_sans_nom"]["nombre"], 2, "{loisirs}");
+    assert_eq!(budget["abonnements"][0]["nom"], "Transports En Commun");
+}
+
 /// Une catégorie écrite à la main dans regles.csv peut porter un nom : elle est comptée sous un nom neutre, qui se détaille
 /// comme les autres.
 #[test]
@@ -915,6 +981,42 @@ fn un_echec_laisse_le_fil_tel_quel() {
     let r = conseiller::repondre(&mut f, "Q", &t, &mut FauxOutils::default(), &arret, &reglages(), &mut |_| {});
     assert_eq!(r.unwrap_err().genre, "arret");
     assert!(t.corps.borrow().is_empty() && f.messages.is_empty());
+}
+
+/// Un site de la liste peut se fermer à Claude du jour au lendemain : l'API refuse alors toute la demande. On continue sans
+/// lui, et la conversation s'en souvient.
+#[test]
+fn un_site_ferme_a_claude_ne_bloque_pas_la_reponse() {
+    let refus = |sites: &str| ErreurApi {
+        statut: Some(400),
+        genre: "invalid_request_error".into(),
+        message: format!("The following domains are not accessible to our user agent: [{sites}]. Read more: https://exemple.fr/a"),
+    };
+    let sites = |outils: &Value| -> Vec<String> {
+        let web = outils.as_array().unwrap().iter().find(|o| o["name"] == "web_search").unwrap();
+        web["allowed_domains"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_string()).collect()
+    };
+    let mut f = fil_vide();
+    let tous = sites(&f.outils);
+    f.messages = vec![
+        json!({"role": "user", "content": "Q"}),
+        json!({"role": "assistant", "content": [{"type": "thinking", "thinking": "", "signature": "s1"}, {"type": "text", "text": "R"}]}),
+    ];
+    let t = Faux::new(vec![Err(refus("'insee.fr', 'caf.fr'")), Ok(flux_texte("Trois mois.", "end_turn"))]);
+    let (r, _) = demander(&mut f, &t, &mut FauxOutils::default());
+    r.unwrap();
+    let envoyes = t.corps.borrow();
+    assert_eq!((envoyes.len(), sites(&envoyes[0]["tools"]).len()), (2, tous.len()));
+    let restants: Vec<String> = tous.iter().filter(|s| !["insee.fr", "caf.fr"].contains(&s.as_str())).cloned().collect();
+    assert_eq!((sites(&envoyes[1]["tools"]), sites(&f.outils)), (restants.clone(), restants));
+    assert!(!envoyes[1]["messages"].to_string().contains("thinking"), "la réflexion ne vaut qu'avec les outils qui l'ont produite");
+    assert_eq!(f.messages.len(), 4);
+
+    // un refus qui ne nomme aucun site de la liste n'est pas réessayé
+    let t = Faux::new(vec![Err(refus("'autre.fr'"))]);
+    let (r, _) = demander(&mut f, &t, &mut FauxOutils::default());
+    assert_eq!(r.unwrap_err().statut, Some(400));
+    assert_eq!(f.messages.len(), 4);
 }
 
 #[test]

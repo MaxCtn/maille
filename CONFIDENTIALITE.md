@@ -41,19 +41,21 @@ Rien sans un clic de ta part.
 - **Les prélèvements prévus**, avec leur catégorie, leur date et leur montant.
 - **Tes abonnements**, sous le nom d'une enseigne que Maille connaît (Netflix, Deezer…). Les autres sont comptés sans leur nom.
 - **Les enseignes connues d'une catégorie** (Carrefour, SNCF…), quand il en demande le détail. Un commerce que Maille ne
-  connaît pas est compté sans être nommé : il peut porter le nom de quelqu'un, ou dire ta ville. Aucun nom non plus pour la
-  santé, le logement, les virements, les placements et les revenus.
+  connaît pas est compté sans être nommé : il peut porter le nom de quelqu'un, ou dire ta ville. Un réseau de bus ou de
+  métro devient « Transports en commun ». Aucun nom non plus pour la santé, le logement, les virements, les placements et
+  les revenus. Seule limite : quelqu'un qui s'appelle comme une enseigne (Leclerc, Picard) peut être pris pour elle.
 - **Tes placements par type** (actions, fonds, crypto…), sans le nom d'aucun titre.
 - **Ce que tu l'as laissé retenir** de vos conversations. Il propose, l'app te montre le texte, et rien n'est gardé sans ton
   accord. Le fichier se lit et s'efface.
 
-Il ne reçoit jamais une opération seule, un nom de personne, un IBAN ou un numéro de compte. Dans Maille, l'écran Assistant
-montre le contenu exact avant l'envoi : « Voir ce qu'il reçoit ».
+Il ne reçoit jamais la liste de tes opérations, un nom de personne, un IBAN ou un numéro de compte. Dans Maille, « Voir ce
+qu'il reçoit » montre mot pour mot le résumé qu'il lit : soldes, mois, prélèvements prévus, abonnements. S'il demande en plus
+le détail d'une catégorie ou de tes placements, la discussion le dit.
 
 L'assistant de Maille peut chercher sur le web, mais seulement sur [cette liste de sites](core/src/conseiller/sites.json) :
-services publics, associations, presse, courtiers. Il a pour consigne de ne jamais y mettre ton nom, ta ville ni tes montants.
-Chaque recherche s'affiche au-dessus de sa réponse, et ses liens ne s'ouvrent que vers ces sites. Dans ton app Claude, c'est
-elle qui cherche, avec ses propres réglages.
+services publics, associations, presse, banques et courtiers. Il a pour consigne de ne jamais y mettre ton nom, ta ville ni
+tes montants. Chaque recherche s'affiche au-dessus de sa réponse, et ses liens ne s'ouvrent que vers ces sites. Dans ton app
+Claude, c'est elle qui cherche, avec ses propres réglages.
 
 ## Effacer
 

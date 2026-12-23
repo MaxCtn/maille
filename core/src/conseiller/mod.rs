@@ -1,5 +1,5 @@
 //! L'Assistant : Claude (API Messages) avec des outils qui tournent ici, sur ton ordinateur. Il ne voit que des résumés
-//! chiffrés des comptes, jamais une opération seule ni le nom d'un titre ; il cherche l'information à jour sur le web et
+//! chiffrés des comptes, jamais la liste des opérations ni le nom d'un titre ; il cherche l'information à jour sur le web et
 //! propose ce qu'il voudrait retenir. Les mêmes outils servent au Claude de la personne, par le serveur MCP de l'app (`--mcp`).
 //! La clé vit dans l'app ; seul `transport` parle au réseau.
 //!
@@ -136,7 +136,7 @@ a retiré.",
 pub fn instructions() -> String {
     format!(
         "{APP} est l'app de budget de l'utilisateur. Ses comptes restent sur son ordinateur : ces outils t'en donnent des \
-résumés, jamais une opération seule, pour l'aider à lire ses comptes et à s'organiser. Réponds en français, avec ses \
+résumés, jamais la liste de ses opérations, pour l'aider à lire ses comptes et à s'organiser. Réponds en français, avec ses \
 vrais chiffres.
 
 - Regarde avant de répondre : `budget` pour toute question d'argent, `categorie` pour un poste, `portefeuille` pour ses \
@@ -230,9 +230,9 @@ pub fn mettre_a_jour(fil: &mut Fil, aujourd_hui: NaiveDate) {
     fil.version = REGLES;
     fil.systeme = systeme(aujourd_hui);
     fil.outils = outils();
+    sans_reflexion(&mut fil.messages);
     let mut lectures = HashSet::new();
     for blocs in fil.messages.iter_mut().filter_map(|m| m.get_mut("content")?.as_array_mut()) {
-        blocs.retain(|b| !matches!(type_de(b), "thinking" | "redacted_thinking"));
         for b in blocs {
             if type_de(b) == "tool_use" && matches!(b["name"].as_str(), Some("budget" | "categorie" | "portefeuille")) {
                 lectures.insert(b["id"].clone());
@@ -241,7 +241,34 @@ pub fn mettre_a_jour(fil: &mut Fil, aujourd_hui: NaiveDate) {
             }
         }
     }
-    fil.messages.retain(|m| m["content"].as_array().is_none_or(|blocs| !blocs.is_empty()));
+}
+
+/// Retire la réflexion passée : elle ne vaut qu'avec la consigne et les outils qui l'ont produite. Un message qui n'avait
+/// qu'elle part avec (vide, l'API le refuserait).
+fn sans_reflexion(messages: &mut Vec<Value>) {
+    for blocs in messages.iter_mut().filter_map(|m| m.get_mut("content")?.as_array_mut()) {
+        blocs.retain(|b| !matches!(type_de(b), "thinking" | "redacted_thinking"));
+    }
+    messages.retain(|m| m["content"].as_array().is_none_or(|blocs| !blocs.is_empty()));
+}
+
+/// Un site de `SITES` s'est fermé à Claude : l'API refuse alors toute la demande, en nommant ceux qu'elle ne peut pas lire.
+/// Les retire du fil et dit si la demande peut repartir.
+fn retirer_sites(fil: &mut Fil, messages: &mut Vec<Value>, e: &ErreurApi) -> bool {
+    if !e.message.contains("not accessible to our user agent") {
+        return false;
+    }
+    let outils = fil.outils.as_array_mut().into_iter().flatten();
+    let Some(sites) = outils.filter_map(|o| o.get_mut("allowed_domains")?.as_array_mut()).next() else { return false };
+    let ouverts: Vec<Value> =
+        sites.iter().filter(|s| !e.message.contains(&format!("'{}'", s.as_str().unwrap_or_default()))).cloned().collect();
+    if ouverts.is_empty() || ouverts.len() == sites.len() {
+        return false;
+    }
+    *sites = ouverts;
+    sans_reflexion(messages);
+    sans_reflexion(&mut fil.messages);
+    true
 }
 
 /// Corps de la requête. Le cache se place tout seul sur le dernier bloc : chaque appel relit le précédent.
@@ -409,8 +436,8 @@ impl Default for Reglages {
     }
 }
 
-/// Pose `question` et fait tourner la boucle (outils locaux, recherches, reprises) jusqu'à la réponse. Le fil
-/// n'est modifié qu'en cas de succès : un échec le laisse tel qu'avant la question. Renvoie le coût en dollars.
+/// Pose `question` et fait tourner la boucle (outils locaux, recherches, reprises) jusqu'à la réponse. Un échec laisse le
+/// fil tel qu'avant la question (au plus, il a perdu un site fermé à Claude). Renvoie le coût en dollars.
 pub fn repondre(
     fil: &mut Fil,
     question: &str,
@@ -433,7 +460,10 @@ pub fn repondre(
             return Err(ErreurApi::arret());
         }
         let corps = corps(fil, &messages, reglages.modele, conteneur.as_deref());
-        let reponse = appeler(transport, &corps, arret, reglages, sur_evenement)?;
+        let reponse = match appeler(transport, &corps, arret, reglages, sur_evenement) {
+            Err(e) if retirer_sites(fil, &mut messages, &e) => continue,
+            r => r?,
+        };
         cout += reponse.usage.cout(reglages.modele);
         conteneur = reponse.conteneur.or(conteneur);
         let contenu = nettoyer_bascule(reponse.contenu);

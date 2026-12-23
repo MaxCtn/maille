@@ -308,7 +308,7 @@ function Brancher({ voirRecu }: { voirRecu: () => void }) {
         <h2 className="text-[24px]! leading-tight!">Parle de ton argent avec Claude</h2>
         <div className="mt-5 grid grid-cols-1 gap-3 @lg:grid-cols-2">
           <Voit titre="Il voit" icone="check-circle" liste={["Tes soldes et tes totaux", "Les enseignes où tu paies", "Tes abonnements"]} />
-          <Voit titre="Jamais" icone="cross-circle" liste={["Ton nom", "Tes opérations une à une", "Tes numéros de compte"]} non />
+          <Voit titre="Jamais" icone="cross-circle" liste={["Ton nom", "La liste de tes opérations", "Tes numéros de compte"]} non />
         </div>
         <button onClick={voirRecu} aria-label="Voir ce qu'il reçoit" className="lien mt-4 text-[14.5px]">
           Voir ce qu'il reçoit
@@ -465,7 +465,7 @@ function Acces({ etat, fini }: { etat: EtatConseiller; fini: () => void }) {
   );
 }
 
-/** Le texte exact qui part, et ce qui ne part jamais. */
+/** Ce que Claude peut lire, ce qui ne part jamais, et le résumé de ses comptes mot pour mot. */
 function Recu({ etat, fermer }: { etat: EtatConseiller; fermer: () => void }) {
   const [texte, setTexte] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -475,11 +475,11 @@ function Recu({ etat, fermer }: { etat: EtatConseiller; fermer: () => void }) {
   return (
     <Feuille titre="Ce que Claude reçoit" fermer={fermer}>
       <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2">
-        <Voit titre="À chaque question" icone="check-circle" liste={["Tes soldes et tes totaux", "Les enseignes où tu paies", "Tes abonnements", "Tes prélèvements à venir", "Ce qu'il a retenu de toi"]} />
-        <Voit titre="Jamais" icone="cross-circle" liste={["Ton nom, un IBAN", "Une opération seule", "Le nom de tes proches", "Ta santé en détail", "Tes codes"]} non />
+        <Voit titre="Il peut lire" icone="check-circle" liste={["Tes soldes et tes totaux", "Les enseignes où tu paies", "Tes abonnements", "Tes prélèvements à venir", "Ce qu'il a retenu de toi"]} />
+        <Voit titre="Jamais" icone="cross-circle" liste={["Ton nom, un IBAN", "La liste de tes opérations", "Le nom de tes proches", "Ta santé en détail", "Tes codes"]} non />
       </div>
       <h3 id="texte-exact" className="mt-6 font-semibold">
-        Le texte exact, aujourd'hui
+        Son résumé, mot pour mot
       </h3>
       <Erreur message={erreur} />
       {!texte && !erreur && <Attente className="mt-3" />}

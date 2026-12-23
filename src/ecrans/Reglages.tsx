@@ -14,7 +14,7 @@ import { Erreur } from "./RelierBanque";
 
 const SORTIES: { qui: string; ou: string; quand: string; icone?: NomIcone }[] = [
   { qui: "Enable Banking", ou: "api.enablebanking.com", quand: "Quand tu relies ta banque ou cliques sur « Mettre à jour »", icone: "pillar" },
-  { qui: "Claude", ou: "api.anthropic.com", quand: "Quand tu lui poses une question : des totaux, jamais une opération seule" },
+  { qui: "Claude", ou: "api.anthropic.com", quand: "Quand tu lui poses une question : des totaux, jamais la liste de tes opérations" },
   { qui: "GitHub", ou: "api.github.com, maxctn.github.io", quand: "Quand tu cherches une mise à jour, et au retour de ta banque" },
 ];
 

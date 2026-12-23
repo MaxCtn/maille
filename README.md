@@ -81,8 +81,9 @@ Tu peux aussi discuter dans Maille, avec une clé API.
 
 > Combien de mois je tiens avec mon épargne ? Où est-ce que je peux réduire de 100 € sans me priver ?
 
-Claude reçoit des totaux par mois et par catégorie, jamais une opération seule, un nom ou un numéro de compte. L'écran montre
-ce qu'il reçoit avant l'envoi, et la [page de confidentialité](CONFIDENTIALITE.md#ce-que-claude-reçoit) le détaille.
+Claude reçoit des totaux par mois et par catégorie, jamais la liste de tes opérations, un nom de personne ou un numéro de
+compte. L'écran montre le résumé qu'il lit, et la [page de confidentialité](CONFIDENTIALITE.md#ce-que-claude-reçoit) dit le
+reste.
 
 C'est une IA, elle peut se tromper. Elle aide à lire tes comptes, mais ne dit jamais quel titre acheter ou vendre, et ne
 remplace ni un conseiller financier ni un fiscaliste.

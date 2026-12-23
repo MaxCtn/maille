@@ -144,8 +144,8 @@ fn manifeste(programme: &Path, racine: Option<OsString>) -> Value {
         "version": env!("CARGO_PKG_VERSION"),
         "description": format!("Pose à Claude des questions sur ton budget, avec les chiffres de {APP}."),
         "long_description": format!("{APP} garde tes comptes sur ton ordinateur. Cette extension laisse Claude en lire des \
-résumés : soldes, dépenses par catégorie et par mois, placements par type. Jamais une opération seule, un numéro de compte \
-ou le nom d'un titre. Ce que Claude lit pour te répondre est envoyé à Anthropic. Claude peut se tromper : la décision te \
+résumés : soldes, dépenses par catégorie et par mois, placements par type. Jamais la liste des opérations, un numéro de \
+compte ou le nom d'un titre. Ce que Claude lit pour te répondre est envoyé à Anthropic. Claude peut se tromper : la décision te \
 revient."),
         "author": {"name": APP},
         "icon": "icone.png",

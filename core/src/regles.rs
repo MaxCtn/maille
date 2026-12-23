@@ -71,6 +71,9 @@ pub struct Regle {
     pub sens: String,
     /// Un ou plusieurs moyens séparés par `|` (« carte|prelevement »), vide pour tous.
     pub moyen: String,
+    /// Ce que Claude lit à la place du nom trouvé, quand celui-ci dit une ville (« TCL ») ; « - » pour rien, quand c'est aussi
+    /// un prénom (« Paul ») ; vide sinon.
+    pub nom: String,
     /// Règle de `regles.csv` (texte simple) plutôt que règle par défaut (expression régulière).
     pub utilisateur: bool,
 }
@@ -117,6 +120,7 @@ pub fn charger_regles(racine: &Path) -> Result<Vec<Regle>> {
                 categorie: champ("categorie"),
                 sens: champ("sens"),
                 moyen: champ("moyen"),
+                nom: champ("nom"),
                 utilisateur,
             });
         }

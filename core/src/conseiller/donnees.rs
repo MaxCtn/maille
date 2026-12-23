@@ -1,7 +1,8 @@
-//! Ce que les outils montrent à Claude : des agrégats (mois, catégories, enseignes, types de placement), jamais une
-//! opération seule, ni numéro de compte, ni nom ou ISIN d'un titre. Aucun libellé de banque ne sort : il peut porter le
-//! nom d'une personne, une ville, ou un texte choisi par un autre. Seuls sortent les mots de l'app, ses catégories et les
-//! enseignes de ses règles ; et aucune pour les virements, la santé, le logement, les placements et les revenus.
+//! Ce que les outils montrent à Claude : des agrégats (mois, catégories, enseignes, types de placement) et les prélèvements
+//! à venir, jamais la liste des opérations, ni numéro de compte, ni nom ou ISIN d'un titre. Aucun libellé de banque ne sort :
+//! il peut porter le nom d'une personne, une ville, ou un texte choisi par un autre. Seuls sortent les mots de l'app, ses
+//! catégories et les enseignes de ses règles ; et aucune pour les virements, la santé, le logement, les placements et les
+//! revenus.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -85,6 +86,9 @@ fn categorie_visible<'a>(nom: &'a str, regles: &[Regle]) -> &'a str {
 static TITRE_RX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\b(?:TITRES?|BOURSE|OPCVM|SICAV|FCPE?|ETF|PEA|[A-Z]{2}[A-Z0-9]{9}[0-9])\b").unwrap());
 
+/// Le terminal d'un artisan ou d'un vendeur : il encaisse souvent à son nom, qui peut être aussi celui d'une enseigne.
+static ARTISAN_RX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(?:SUM ?UP|I?ZETTLE)\b").unwrap());
+
 /// Les règles livrées avec l'app : les enseignes et les organismes qu'elle connaît.
 fn connues(regles: &[Regle]) -> impl Iterator<Item = &Regle> {
     regles.iter().filter(|r| !r.utilisateur && r.sens != "entree")
@@ -95,19 +99,24 @@ fn sensible(texte: &str, regles: &[Regle]) -> bool {
     TITRE_RX.is_match(texte) || connues(regles).any(|r| commercants_masques(&r.categorie) && r.rx.is_match(texte))
 }
 
-/// L'enseigne connue que cite ce texte, et rien d'autre de lui : « Boulanger Marie » donne « Boulanger ».
-fn enseigne<'a>(texte: &'a str, regles: &[Regle], moyens: &[&str]) -> Option<&'a str> {
-    connues(regles)
+/// L'enseigne connue que cite ce texte, et rien d'autre de lui : « Boulanger Marie » donne « Boulanger ». Quand elle dit une
+/// ville (« TCL »), c'est le nom neutre de sa règle qui sort ; quand c'est aussi un prénom (« Paul »), rien.
+fn enseigne<'a>(texte: &'a str, regles: &'a [Regle], moyens: &[&str]) -> Option<&'a str> {
+    let (regle, trouve) = connues(regles)
         .filter(|r| r.moyen.is_empty() || r.moyen.split('|').any(|m| moyens.contains(&m)))
-        .find_map(|r| r.rx.find(texte))
-        .map(|m| m.as_str())
+        .find_map(|r| r.rx.find(texte).map(|m| (r, m)))?;
+    match regle.nom.as_str() {
+        "" => Some(trouve.as_str()),
+        "-" => None,
+        nom => Some(nom),
+    }
 }
 
 /// Le nom d'une dépense que Claude peut lire, quelle que soit la catégorie où la personne l'a rangée : l'enseigne que l'app
 /// connaît, et rien d'autre du libellé. Un artisan qui encaisse à son nom (« SUMUP *MARIE DUPONT ») est compté, pas nommé.
 /// Aucun nom pour un virement (il peut aller à une personne), ni pour ce que l'app sait sensible (santé, placements…).
-fn nom_visible<'a>(o: &'a Op, regles: &[Regle]) -> Option<&'a str> {
-    if sensible(&o.label, regles) || !matches!(o.moyen, "carte" | "prelevement" | "frais" | "pret" | "autre") {
+fn nom_visible<'a>(o: &'a Op, regles: &'a [Regle]) -> Option<&'a str> {
+    if sensible(&o.label, regles) || ARTISAN_RX.is_match(&o.label) || !matches!(o.moyen, "carte" | "prelevement" | "frais" | "pret" | "autre") {
         return None;
     }
     let moyens = [o.moyen];
@@ -135,14 +144,20 @@ fn arrondi(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
 }
 
-fn nom_compte(type_compte: &str) -> &str {
+/// Une date lue dans un export ou dans son nom : rien d'autre qu'une date ne sort.
+fn date_sure(texte: Option<&str>) -> Option<String> {
+    texte.and_then(date_iso).map(iso)
+}
+
+/// Le type d'un compte, parmi ceux que l'app connaît : un export fait à la main peut y mettre autre chose.
+fn nom_compte(type_compte: &str) -> &'static str {
     match type_compte {
         "CHECKING" => "Compte courant",
         "SAVINGS" => "Épargne bancaire (livret ou compte d'épargne)",
         "CARD" => "Carte à débit différé (encours)",
         "MARKET" => "Placements (PEA, compte-titres, assurance-vie…)",
         "LOAN" => "Crédit",
-        autre => autre,
+        _ => "Autre compte",
     }
 }
 
@@ -193,9 +208,9 @@ pub fn budget(racine: &Path, aujourd_hui: NaiveDate) -> Result<Value> {
     }
     Ok(json!({
         "aujourd_hui": iso(aujourd_hui),
-        "dernier_export": p.export_du,
+        "dernier_export": date_sure(p.export_du.as_deref()),
         "comptes": p.comptes.iter()
-            .map(|c| json!({"type": nom_compte(&c.type_compte), "solde": c.solde, "solde_au": c.solde_au}))
+            .map(|c| json!({"type": nom_compte(&c.type_compte), "solde": c.solde, "solde_au": date_sure(c.solde_au.as_deref())}))
             .collect::<Vec<_>>(),
         "solde_compte_courant": p.resume.solde_courant,
         "a_depenser_avant_la_paie": p.libre,
